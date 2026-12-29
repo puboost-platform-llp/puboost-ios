@@ -1,0 +1,24 @@
+name: Test
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      live_key:
+        description: A test app's Puboost key, to send one sample visit
+        required: false
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Test on macOS
+        env:
+          PUBOOST_LIVE_KEY: ${{ inputs.live_key }}
+        run: swift test
+      - name: Build for iPhone
+        run: xcodebuild build -scheme Puboost -destination 'generic/platform=iOS Simulator' -quiet
