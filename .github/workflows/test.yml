@@ -17,8 +17,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Test on macOS
-        env:
-          PUBOOST_LIVE_KEY: ${{ inputs.live_key }}
-        run: swift test
+        run: |
+          key="$(jq -r '.inputs.live_key // ""' "$GITHUB_EVENT_PATH")"
+          if [ -n "$key" ]; then echo "::add-mask::$key"; fi
+          PUBOOST_LIVE_KEY="$key" swift test
       - name: Build for iPhone
         run: xcodebuild build -scheme Puboost -destination 'generic/platform=iOS Simulator' -quiet
